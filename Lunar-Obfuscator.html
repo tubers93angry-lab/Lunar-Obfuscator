@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Lunar Obfuscator — Discord Bot</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --purple-deep:   #0d0010;
+      --purple-dark:   #1a0030;
+      --purple-mid:    #3d0070;
+      --purple-main:   #7c3aed;
+      --purple-light:  #a855f7;
+      --purple-glow:   #c084fc;
+      --purple-bright: #e879f9;
+      --black:         #050007;
+      --text-primary:  #f3e8ff;
+      --text-secondary:#c4b5fd;
+      --text-muted:    #7c6fa0;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ── CANVAS PARTICLES ── */
+    #particles-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.4;
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 48px;
+      background: rgba(5, 0, 7, 0.6);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(124, 58, 237, 0.15);
+      transition: all 0.3s ease;
+    }
+
+    nav.scrolled {
+      padding: 12px 48px;
+      background: rgba(5, 0, 7, 0.85);
+      border-bottom-color: rgba(124, 58, 237, 0.3);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .nav-logo img {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid var(--purple-main);
+      box-shadow: 0 0 12px rgba(124, 58, 237, 0.6);
+      filter: brightness(1.1);
+    }
+
+    .nav-logo span {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      background: linear-gradient(135deg, var(--purple-light), var(--purple-bright));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 22px;
+      background: linear-gradient(135deg, var(--purple-main), var(--purple-light));
+      color: #fff;
+      text-decoration: none;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 20px rgba(124, 58, 237, 0.4);
+      will-change: transform;
+    }
+
+    .nav-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 8px 30px rgba(168, 85, 247, 0.6);
+    }
+
+    .nav-btn svg { width: 16px; height: 16px; }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 24px 80px;
+      overflow: hidden;
+    }
+
+    /* Orbs */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .orb-1 {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(124,58,237,0.25) 0%, transparent 70%);
+      top: -100px; left: -150px;
+      animation: orbFloat1 12s ease-in-out infinite;
+    }
+
+    .orb-2 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(232,121,249,0.15) 0%, transparent 70%);
+      bottom: -50px; right: -100px;
+      animation: orbFloat2 15s ease-in-out infinite;
+    }
+
+    .orb-3 {
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(168,85,247,0.2) 0%, transparent 70%);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      animation: orbPulse 8s ease-in-out infinite;
+    }
+
+    @keyframes orbFloat1 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33%       { transform: translate(40px, 30px) scale(1.05); }
+      66%       { transform: translate(-20px, 50px) scale(0.95); }
+    }
+
+    @keyframes orbFloat2 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50%       { transform: translate(-50px, -40px) scale(1.08); }
+    }
+
+    @keyframes orbPulse {
+      0%, 100% { opacity: 0.6; transform: translate(-50%, -50%) scale(1); }
+      50%       { opacity: 1;   transform: translate(-50%, -50%) scale(1.2); }
+    }
+
+    /* Badge */
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 18px;
+      background: rgba(124, 58, 237, 0.15);
+      border: 1px solid rgba(124, 58, 237, 0.4);
+      border-radius: 50px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--purple-glow);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 32px;
+      animation: fadeInDown 0.8s ease both;
+    }
+
+    .badge-dot {
+      width: 8px; height: 8px;
+      background: var(--purple-bright);
+      border-radius: 50%;
+      animation: pulseDot 2s ease-in-out infinite;
+      box-shadow: 0 0 8px var(--purple-bright);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50%       { transform: scale(1.4); opacity: 0.7; }
+    }
+
+    /* Logo */
+    .hero-logo-wrap {
+      position: relative;
+      margin-bottom: 36px;
+      animation: fadeInDown 0.9s ease 0.1s both;
+    }
+
+    .hero-logo-ring {
+      position: absolute;
+      inset: -16px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      background: linear-gradient(135deg, var(--purple-main), var(--purple-bright), transparent) border-box;
+      -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: destination-out;
+      mask-composite: exclude;
+      animation: rotateSlow 8s linear infinite;
+    }
+
+    .hero-logo-ring-2 {
+      position: absolute;
+      inset: -28px;
+      border-radius: 50%;
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      animation: rotateSlow 14s linear infinite reverse;
+    }
+
+    @keyframes rotateSlow {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    .hero-logo {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--purple-main);
+      box-shadow:
+        0 0 30px rgba(124, 58, 237, 0.7),
+        0 0 60px rgba(124, 58, 237, 0.3),
+        0 0 100px rgba(124, 58, 237, 0.15);
+      position: relative;
+      z-index: 1;
+      filter: brightness(1.05);
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .hero-logo:hover {
+      transform: scale(1.06);
+      box-shadow:
+        0 0 40px rgba(168, 85, 247, 0.9),
+        0 0 80px rgba(168, 85, 247, 0.4);
+    }
+
+    /* Title */
+    .hero-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin-bottom: 20px;
+      animation: fadeInUp 0.9s ease 0.2s both;
+    }
+
+    .title-gradient {
+      background: linear-gradient(135deg, #fff 0%, var(--purple-light) 40%, var(--purple-bright) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1rem, 2.5vw, 1.25rem);
+      color: var(--text-secondary);
+      max-width: 560px;
+      line-height: 1.7;
+      margin-bottom: 48px;
+      animation: fadeInUp 0.9s ease 0.3s both;
+    }
+
+    /* CTA */
+    .hero-cta {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fadeInUp 0.9s ease 0.4s both;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 36px;
+      background: linear-gradient(135deg, var(--purple-main), var(--purple-light));
+      color: #fff;
+      text-decoration: none;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 6px 30px rgba(124, 58, 237, 0.5);
+      position: relative;
+      overflow: hidden;
+      will-change: transform;
+    }
+
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--purple-light), var(--purple-bright));
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .btn-primary:hover::before { opacity: 1; }
+
+    .btn-primary:hover {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 12px 40px rgba(168, 85, 247, 0.7);
+    }
+
+    .btn-primary span { position: relative; z-index: 1; }
+    .btn-primary svg  { position: relative; z-index: 1; width: 20px; height: 20px; }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 36px;
+      background: rgba(124, 58, 237, 0.1);
+      color: var(--purple-light);
+      text-decoration: none;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 1rem;
+      border: 1px solid rgba(124, 58, 237, 0.35);
+      transition: all 0.3s ease;
+      will-change: transform;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(124, 58, 237, 0.2);
+      border-color: var(--purple-light);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(124, 58, 237, 0.3);
+    }
+
+    /* Stats */
+    .hero-stats {
+      display: flex;
+      gap: 48px;
+      margin-top: 72px;
+      animation: fadeInUp 0.9s ease 0.5s both;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--purple-light), var(--purple-bright));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-top: 4px;
+    }
+
+    .stat-divider {
+      width: 1px;
+      background: rgba(124, 58, 237, 0.25);
+      align-self: stretch;
+    }
+
+    /* ── SCROLL INDICATOR ── */
+    .scroll-indicator {
+      position: absolute;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      animation: fadeIn 1s ease 1s both;
+    }
+
+    .scroll-mouse {
+      width: 22px; height: 34px;
+      border: 2px solid rgba(124, 58, 237, 0.4);
+      border-radius: 12px;
+      display: flex;
+      justify-content: center;
+      padding-top: 6px;
+    }
+
+    .scroll-wheel {
+      width: 3px; height: 6px;
+      background: var(--purple-light);
+      border-radius: 2px;
+      animation: scrollWheel 2s ease-in-out infinite;
+    }
+
+    @keyframes scrollWheel {
+      0%   { transform: translateY(0); opacity: 1; }
+      100% { transform: translateY(10px); opacity: 0; }
+    }
+
+    /* ── SECTION BASE ── */
+    section {
+      position: relative;
+      z-index: 2;
+      padding: 100px 24px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--purple-light);
+      margin-bottom: 16px;
+    }
+
+    .section-label::before {
+      content: '';
+      width: 24px; height: 2px;
+      background: var(--purple-light);
+      border-radius: 2px;
+    }
+
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+
+    .section-desc {
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+      line-height: 1.7;
+      max-width: 580px;
+    }
+
+    /* ── FEATURES ── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      margin-top: 60px;
+    }
+
+    .feature-card {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(124, 58, 237, 0.15);
+      border-radius: 20px;
+      padding: 36px 32px;
+      transition: all 0.4s ease;
+      position: relative;
+      overflow: hidden;
+      will-change: transform;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(124,58,237,0.06) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .feature-card:hover { 
+      transform: translateY(-6px);
+      border-color: rgba(124, 58, 237, 0.4);
+      box-shadow: 0 20px 50px rgba(124, 58, 237, 0.15);
+    }
+
+    .feature-card:hover::before { opacity: 1; }
+
+    .feature-icon {
+      width: 52px; height: 52px;
+      background: linear-gradient(135deg, rgba(124,58,237,0.2), rgba(168,85,247,0.1));
+      border: 1px solid rgba(124, 58, 237, 0.3);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      font-size: 1.4rem;
+      transition: all 0.3s ease;
+    }
+
+    .feature-card:hover .feature-icon {
+      background: linear-gradient(135deg, rgba(124,58,237,0.35), rgba(168,85,247,0.2));
+      box-shadow: 0 0 20px rgba(124, 58, 237, 0.3);
+    }
+
+    .feature-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--text-primary);
+    }
+
+    .feature-desc {
+      color: var(--text-secondary);
+      font-size: 0.93rem;
+      line-height: 1.7;
+    }
+
+    /* ── HOW IT WORKS ── */
+    .how-bg {
+      background: linear-gradient(180deg, transparent 0%, rgba(61,0,112,0.08) 50%, transparent 100%);
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin-top: 60px;
+      position: relative;
+    }
+
+    .steps::before {
+      content: '';
+      position: absolute;
+      left: 28px;
+      top: 0; bottom: 0;
+      width: 2px;
+      background: linear-gradient(180deg, var(--purple-main), var(--purple-light), transparent);
+      border-radius: 2px;
+    }
+
+    .step {
+      display: flex;
+      gap: 32px;
+      align-items: flex-start;
+      padding: 32px 0;
+      opacity: 0;
+      transform: translateX(-20px);
+      transition: all 0.6s ease;
+    }
+
+    .step.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .step-num {
+      width: 58px; height: 58px;
+      min-width: 58px;
+      background: linear-gradient(135deg, var(--purple-main), var(--purple-light));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #fff;
+      box-shadow: 0 0 20px rgba(124, 58, 237, 0.5);
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-content { padding-top: 8px; }
+
+    .step-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .step-desc {
+      color: var(--text-secondary);
+      font-size: 0.93rem;
+      line-height: 1.7;
+    }
+
+    /* ── SECURITY SECTION ── */
+    .security-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+    }
+
+    .security-visual {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .security-hex {
+      width: 260px; height: 260px;
+      position: relative;
+    }
+
+    .hex-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(124, 58, 237, 0.2);
+      animation: rotateSlow 20s linear infinite;
+    }
+
+    .hex-ring-2 {
+      position: absolute;
+      inset: 20px;
+      border-radius: 50%;
+      border: 1px solid rgba(168, 85, 247, 0.15);
+      animation: rotateSlow 15s linear infinite reverse;
+    }
+
+    .hex-ring-3 {
+      position: absolute;
+      inset: 40px;
+      border-radius: 50%;
+      border: 1px dashed rgba(232, 121, 249, 0.1);
+      animation: rotateSlow 10s linear infinite;
+    }
+
+    .hex-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hex-icon {
+      font-size: 4rem;
+      filter: drop-shadow(0 0 20px rgba(124, 58, 237, 0.8));
+      animation: orbPulse 4s ease-in-out infinite;
+    }
+
+    .security-tags {
+      position: absolute;
+      inset: 0;
+    }
+
+    .sec-tag {
+      position: absolute;
+      background: rgba(124, 58, 237, 0.12);
+      border: 1px solid rgba(124, 58, 237, 0.3);
+      border-radius: 50px;
+      padding: 6px 14px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--purple-glow);
+      white-space: nowrap;
+      animation: floatTag 6s ease-in-out infinite;
+    }
+
+    .sec-tag:nth-child(1) { top: 5%; left: 50%; transform: translateX(-50%); animation-delay: 0s; }
+    .sec-tag:nth-child(2) { top: 30%; right: -10%; animation-delay: 1s; }
+    .sec-tag:nth-child(3) { bottom: 30%; right: -5%; animation-delay: 2s; }
+    .sec-tag:nth-child(4) { bottom: 5%; left: 50%; transform: translateX(-50%); animation-delay: 1.5s; }
+    .sec-tag:nth-child(5) { top: 30%; left: -10%; animation-delay: 0.5s; }
+    .sec-tag:nth-child(6) { bottom: 30%; left: -5%; animation-delay: 2.5s; }
+
+    @keyframes floatTag {
+      0%, 100% { transform: translateY(0) translateX(var(--tx, 0)); }
+      50%       { transform: translateY(-8px) translateX(var(--tx, 0)); }
+    }
+
+    .security-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 32px;
+    }
+
+    .security-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .check-icon {
+      width: 22px; height: 22px;
+      min-width: 22px;
+      background: linear-gradient(135deg, var(--purple-main), var(--purple-light));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      margin-top: 2px;
+    }
+
+    /* ── CODE DEMO ── */
+    .code-section { background: rgba(13,0,16,0.5); }
+
+    .code-demo {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(124, 58, 237, 0.2);
+      border-radius: 20px;
+      overflow: hidden;
+      margin-top: 48px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: rgba(124, 58, 237, 0.08);
+      border-bottom: 1px solid rgba(124, 58, 237, 0.15);
+    }
+
+    .code-dots { display: flex; gap: 8px; }
+
+    .code-dot {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+    }
+
+    .code-dot:nth-child(1) { background: #ff5f57; }
+    .code-dot:nth-child(2) { background: #febc2e; }
+    .code-dot:nth-child(3) { background: #28c840; }
+
+    .code-title {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-left: 8px;
+      font-family: monospace;
+    }
+
+    .code-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .code-pane {
+      padding: 32px;
+    }
+
+    .code-pane:first-child {
+      border-right: 1px solid rgba(124, 58, 237, 0.15);
+    }
+
+    .code-pane-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .label-before { color: #ff8080; }
+    .label-after  { color: #80ff9e; }
+
+    pre {
+      font-family: 'Courier New', monospace;
+      font-size: 0.82rem;
+      line-height: 1.8;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .code-before { color: #ff9999; }
+    .code-after  { color: #99ff99; }
+
+    /* ── CTA SECTION ── */
+    .cta-section {
+      text-align: center;
+      padding: 120px 24px;
+    }
+
+    .cta-card {
+      max-width: 700px;
+      margin: 0 auto;
+      background: linear-gradient(135deg, rgba(61,0,112,0.3), rgba(124,58,237,0.1));
+      border: 1px solid rgba(124, 58, 237, 0.3);
+      border-radius: 32px;
+      padding: 72px 48px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-card::before {
+      content: '';
+      position: absolute;
+      top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: radial-gradient(circle at center, rgba(124,58,237,0.08) 0%, transparent 60%);
+      animation: orbPulse 6s ease-in-out infinite;
+    }
+
+    .cta-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 700;
+      margin-bottom: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cta-desc {
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+      line-height: 1.7;
+      margin-bottom: 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cta-btn-wrap {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+    }
+
+    .btn-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 48px;
+      background: linear-gradient(135deg, var(--purple-main), var(--purple-bright));
+      color: #fff;
+      text-decoration: none;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 40px rgba(124, 58, 237, 0.6);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-cta::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent, rgba(255,255,255,0.1), transparent);
+      transform: translateX(-100%);
+      transition: transform 0.6s ease;
+    }
+
+    .btn-cta:hover::after { transform: translateX(100%); }
+
+    .btn-cta:hover {
+      transform: translateY(-4px) scale(1.04);
+      box-shadow: 0 16px 50px rgba(168, 85, 247, 0.8);
+    }
+
+    .btn-cta svg { width: 22px; height: 22px; }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative;
+      z-index: 2;
+      border-top: 1px solid rgba(124, 58, 237, 0.1);
+      padding: 40px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .footer-logo img {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(124, 58, 237, 0.5);
+      filter: brightness(1.1);
+    }
+
+    .footer-logo span {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+    }
+
+    .footer-copy {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    /* Reveal on scroll */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 16px 20px; }
+      nav.scrolled { padding: 10px 20px; }
+      .hero-stats { gap: 24px; }
+      .stat-value { font-size: 1.5rem; }
+      .security-wrap { grid-template-columns: 1fr; }
+      .security-visual { display: none; }
+      .code-grid { grid-template-columns: 1fr; }
+      .code-pane:first-child { border-right: none; border-bottom: 1px solid rgba(124,58,237,0.15); }
+      .cta-card { padding: 48px 24px; }
+      footer { flex-direction: column; text-align: center; padding: 32px 24px; }
+      .steps::before { left: 22px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="particles-canvas"></canvas>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">
+    <img src="https://cdn.discordapp.com/attachments/1420051610092179578/1497013036332875796/image.png?ex=69ebf989&is=69eaa809&hm=55b9e0ae39bf8bacc1aebfe107dd983379cb4ff73eb773c035dfd621c91d081e" alt="Lunar Obfuscator Logo"/>
+    <span>Lunar Obfuscator</span>
+  </a>
+  <a href="https://discord.com/oauth2/authorize?client_id=1289971910414696590&scope=bot%20applications.commands&permissions=8" target="_blank" class="nav-btn">
+    <svg fill="currentColor" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.015.043.03.054a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+    Adicionar ao Discord
+  </a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="hero-badge">
+    <div class="badge-dot"></div>
+    Proteção Anti-Dump Ativa
+  </div>
+
+  <div class="hero-logo-wrap">
+    <div class="hero-logo-ring"></div>
+    <div class="hero-logo-ring-2"></div>
+    <img
+      class="hero-logo"
+      src="https://cdn.discordapp.com/attachments/1420051610092179578/1497013036332875796/image.png?ex=69ebf989&is=69eaa809&hm=55b9e0ae39bf8bacc1aebfe107dd983379cb4ff73eb773c035dfd621c91d081e"
+      alt="Lunar Obfuscator"
+    />
+  </div>
+
+  <h1 class="hero-title">
+    <span class="title-gradient">Lunar Obfuscator</span>
+  </h1>
+
+  <p class="hero-subtitle">
+    O bot de ofuscação de código Lua para Roblox mais seguro do Discord.
+    Proteção avançada que nenhum dumper consegue quebrar.
+  </p>
+
+  <div class="hero-cta">
+    <a href="https://discord.com/oauth2/authorize?client_id=1289971910414696590&scope=bot%20applications.commands&permissions=8" target="_blank" class="btn-primary">
+      <svg fill="currentColor" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.015.043.03.054a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+      <span>Adicionar ao Servidor</span>
+    </a>
+    <a href="#features" class="btn-secondary">
+      Ver Recursos ↓
+    </a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-value">100%</div>
+      <div class="stat-label">Anti-Dump</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat">
+      <div class="stat-value">Lua</div>
+      <div class="stat-label">Roblox</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat">
+      <div class="stat-value">Free</div>
+      <div class="stat-label">Discord</div>
+    </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <div class="scroll-mouse">
+      <div class="scroll-wheel"></div>
+    </div>
+    <span>scroll</span>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Recursos</div>
+      <h2 class="section-title">Tudo que você precisa para <span class="title-gradient">proteger seu código</span></h2>
+      <p class="section-desc">O Lunar Obfuscator oferece proteção de nível profissional para seus scripts Lua no Roblox, diretamente pelo Discord.</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <div class="feature-icon">🛡️</div>
+        <div class="feature-title">Proteção Anti-Dump</div>
+        <div class="feature-desc">Nenhum bot de dumper consegue extrair ou reverter a ofuscação aplicada pelo Lunar. Sua lógica permanece completamente oculta.</div>
+      </div>
+
+      <div class="feature-card reveal">
+        <div class="feature-icon">🌙</div>
+        <div class="feature-title">Ofuscação Avançada</div>
+        <div class="feature-desc">Algoritmo proprietário que transforma seu código Lua em algo completamente ilegível, sem afetar a performance em jogo.</div>
+      </div>
+
+      <div class="feature-card reveal">
+        <div class="feature-icon">⚡</div>
+        <div class="feature-title">Rápido e Simples</div>
+        <div class="feature-desc">Envie seu script direto no Discord e receba o código ofuscado em segundos. Sem instalações, sem complicações.</div>
+      </div>
+
+      <div class="feature-card reveal">
+        <div class="feature-icon">🔒</div>
+        <div class="feature-title">Código Inviolável</div>
+        <div class="feature-desc">Múltiplas camadas de proteção garantem que engenharia reversa seja praticamente impossível para qualquer ferramenta.</div>
+      </div>
+
+      <div class="feature-card reveal">
+        <div class="feature-icon">🎮</div>
+        <div class="feature-title">Compatível com Roblox</div>
+        <div class="feature-desc">Totalmente compatível com o ambiente Luau do Roblox. Seus scripts continuam funcionando perfeitamente após a ofuscação.</div>
+      </div>
+
+      <div class="feature-card reveal">
+        <div class="feature-icon">🤖</div>
+        <div class="feature-title">Bot Discord Nativo</div>
+        <div class="feature-desc">Integrado diretamente ao Discord com slash commands intuitivos. Adicione ao seu servidor e comece a usar imediatamente.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-bg">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Como Funciona</div>
+      <h2 class="section-title">Três passos para <span class="title-gradient">proteger seu script</span></h2>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-title">Adicione o bot ao seu servidor</div>
+          <div class="step-desc">Clique em "Adicionar ao Servidor" e autorize o Lunar Obfuscator com as permissões necessárias. O processo leva menos de 30 segundos.</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-title">Envie seu código Lua</div>
+          <div class="step-desc">Use o slash command <code style="background:rgba(124,58,237,0.15);padding:2px 8px;border-radius:6px;color:var(--purple-light)">/obfuscate</code> e cole ou anexe seu script Lua diretamente no chat do Discord.</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-title">Receba o código protegido</div>
+          <div class="step-desc">Em segundos, o bot retorna seu script completamente ofuscado e protegido contra dumpers. Pronto para usar no Roblox.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECURITY -->
+<section>
+  <div class="container">
+    <div class="security-wrap">
+      <div class="reveal">
+        <div class="section-label">Segurança</div>
+        <h2 class="section-title">Proteção que <span class="title-gradient">nenhum dumper quebra</span></h2>
+        <p class="section-desc">O Lunar Obfuscator foi desenvolvido especificamente para resistir a todas as ferramentas de dump conhecidas no ecossistema Roblox.</p>
+
+        <ul class="security-list">
+          <li>
+            <div class="check-icon">✓</div>
+            <span>Resistente a todos os bots de dump conhecidos no Discord e no Roblox</span>
+          </li>
+          <li>
+            <div class="check-icon">✓</div>
+            <span>Ofuscação de strings, variáveis, funções e fluxo de controle simultaneamente</span>
+          </li>
+          <li>
+            <div class="check-icon">✓</div>
+            <span>Código gerado é único a cada execução — nunca dois outputs iguais</span>
+          </li>
+          <li>
+            <div class="check-icon">✓</div>
+            <span>Compatível com Luau sem perda de funcionalidade ou performance</span>
+          </li>
+          <li>
+            <div class="check-icon">✓</div>
+            <span>Proteção contra decompiladores e analisadores de bytecode</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="security-visual reveal">
+        <div class="security-hex">
+          <div class="hex-ring"></div>
+          <div class="hex-ring-2"></div>
+          <div class="hex-ring-3"></div>
+          <div class="hex-center">
+            <div class="hex-icon">🔐</div>
+          </div>
+          <div class="security-tags">
+            <div class="sec-tag">Anti-Dump</div>
+            <div class="sec-tag">Luau</div>
+            <div class="sec-tag">Roblox</div>
+            <div class="sec-tag">Seguro</div>
+            <div class="sec-tag">Ofuscado</div>
+            <div class="sec-tag">Protegido</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CODE DEMO -->
+<section class="code-section">
+  <div class="container">
+    <div class="reveal" style="text-align:center;margin-bottom:0">
+      <div class="section-label" style="justify-content:center">Demonstração</div>
+      <h2 class="section-title" style="text-align:center">Veja a <span class="title-gradient">transformação</span> em ação</h2>
+      <p class="section-desc" style="margin:0 auto;text-align:center">Seu código legível se torna completamente inacessível após a ofuscação.</p>
+    </div>
+
+    <div class="code-demo reveal">
+      <div class="code-header">
+        <div class="code-dots">
+          <div class="code-dot"></div>
+          <div class="code-dot"></div>
+          <div class="code-dot"></div>
+        </div>
+        <span class="code-title">lunar_obfuscator_demo.lua</span>
+      </div>
+      <div class="code-grid">
+        <div class="code-pane">
+          <div class="code-pane-label label-before">⬤ Antes — Original</div>
+          <pre class="code-before">local player = game.Players.LocalPlayer
+local character = player.Character
+
+local function giveSpeed(speed)
+  local humanoid = character:FindFirstChild("Humanoid")
+  if humanoid then
+    humanoid.WalkSpeed = speed
+    print("Speed set to: " .. speed)
+  end
+end
+
+giveSpeed(50)</pre>
+        </div>
+        <div class="code-pane">
+          <div class="code-pane-label label-after">⬤ Depois — Ofuscado</div>
+          <pre class="code-after">local _0x4f2a="\x67\x61\x6d\x65"
+local _0x1b9c={["\x50\x6c\x61\x79".."\x65\x72\x73"]=_0x4f2a}
+local _=(_0x1b9c)[_G["\x50\x6c\x61".."\x79\x65\x72\x73"]]
+local __=(_)[("\x4c\x6f\x63\x61\x6c\x50\x6c\x61\x79\x65\x72")]
+local ___=(__)["\x43\x68\x61\x72\x61\x63\x74\x65\x72"]
+;(function(_0xf)local _h=(___)
+["\x46\x69\x6e\x64\x46\x69\x72\x73\x74\x43\x68\x69\x6c\x64"]
+("\x48\x75\x6d\x61\x6e\x6f\x69\x64")
+if _h then _h["\x57\x61\x6c\x6b\x53\x70\x65\x65\x64"]=_0xf
+end end)(0x32)</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-card reveal">
+    <h2 class="cta-title">Pronto para <span class="title-gradient">proteger seu código?</span></h2>
+    <p class="cta-desc">Adicione o Lunar Obfuscator ao seu servidor agora e comece a ofuscar seus scripts Lua com a proteção mais avançada disponível.</p>
+    <div class="cta-btn-wrap">
+      <a href="https://discord.com/oauth2/authorize?client_id=1289971910414696590&scope=bot%20applications.commands&permissions=8" target="_blank" class="btn-cta">
+        <svg fill="currentColor" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.015.043.03.054a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+        Adicionar ao Discord — Grátis
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="footer-logo">
+    <img src="https://cdn.discordapp.com/attachments/1420051610092179578/1497013036332875796/image.png?ex=69ebf989&is=69eaa809&hm=55b9e0ae39bf8bacc1aebfe107dd983379cb4ff73eb773c035dfd621c91d081e" alt="Lunar Obfuscator"/>
+    <span>Lunar Obfuscator</span>
+  </a>
+  <div class="footer-copy">© 2026 Lunar Obfuscator. Todos os direitos reservados.</div>
+</footer>
+
+<script>
+  // ── PARTICLES ──
+  const canvas = document.getElementById('particles-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let W, H;
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  resize();
+  window.addEventListener('resize', resize);
+
+  class Particle {
+    constructor() { this.reset(); }
+    reset() {
+      this.x  = Math.random() * W;
+      this.y  = Math.random() * H;
+      this.r  = Math.random() * 1.5 + 0.3;
+      this.vx = (Math.random() - 0.5) * 0.3;
+      this.vy = (Math.random() - 0.5) * 0.3;
+      this.a  = Math.random() * 0.5 + 0.1;
+      this.da = (Math.random() - 0.5) * 0.003;
+      const hue = 270 + Math.random() * 40 - 20;
+      this.color = `hsla(${hue}, 80%, 65%, `;
+    }
+    update() {
+      this.x += this.vx;
+      this.y += this.vy;
+      this.a += this.da;
+      if (this.a <= 0 || this.a >= 0.7) this.da *= -1;
+      if (this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset();
+    }
+    draw() {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+      ctx.fillStyle = this.color + this.a + ')';
+      ctx.fill();
+    }
+  }
+
+  for (let i = 0; i < 80; i++) particles.push(new Particle());
+
+  function drawConnections() {
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 120) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(124,58,237,${(1 - dist / 120) * 0.15})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, W, H);
+    drawConnections();
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(animate);
+  }
+
+  animate();
+
+  // ── NAVBAR SCROLL ──
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 50);
+  }, { passive: true });
+
+  // ── REVEAL ON SCROLL ──
+  const revealEls = document.querySelectorAll('.reveal');
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, i * 80);
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  revealEls.forEach(el => revealObserver.observe(el));
+
+  // ── STEPS REVEAL ──
+  const steps = document.querySelectorAll('.step');
+  const stepObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, i * 150);
+        stepObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.2 });
+
+  steps.forEach(s => stepObserver.observe(s));
+
+  // ── MOUSE PARALLAX ORBS ──
+  const orbs = document.querySelectorAll('.orb');
+  let mouseX = 0, mouseY = 0;
+  let currentX = 0, currentY = 0;
+
+  document.addEventListener('mousemove', (e) => {
+    mouseX = (e.clientX / window.innerWidth  - 0.5) * 30;
+    mouseY = (e.clientY / window.innerHeight - 0.5) * 30;
+  }, { passive: true });
+
+  function parallaxLoop() {
+    currentX += (mouseX - currentX) * 0.05;
+    currentY += (mouseY - currentY) * 0.05;
+    orbs.forEach((orb, i) => {
+      const factor = (i + 1) * 0.4;
+      orb.style.transform = `translate(${currentX * factor}px, ${currentY * factor}px)`;
+    });
+    requestAnimationFrame(parallaxLoop);
+  }
+
+  parallaxLoop();
+
+  // ── BUTTON RIPPLE EFFECT ──
+  document.querySelectorAll('.btn-primary, .btn-cta, .nav-btn').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      const ripple = document.createElement('span');
+      const rect   = this.getBoundingClientRect();
+      const size   = Math.max(rect.width, rect.height);
+      ripple.style.cssText = `
+        position:absolute;
+        width:${size}px;height:${size}px;
+        left:${e.clientX - rect.left - size/2}px;
+        top:${e.clientY - rect.top  - size/2}px;
+        background:rgba(255,255,255,0.25);
+        border-radius:50%;
+        transform:scale(0);
+        animation:rippleAnim 0.6s ease-out forwards;
+        pointer-events:none;
+        z-index:10;
+      `;
+      this.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 600);
+    });
+  });
+
+  // Inject ripple keyframe
+  const rippleStyle = document.createElement('style');
+  rippleStyle.textContent = `
+    @keyframes rippleAnim {
+      to { transform: scale(2.5); opacity: 0; }
+    }
+  `;
+  document.head.appendChild(rippleStyle);
+
+  // ── SMOOTH ANCHOR SCROLL ──
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function(e) {
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
+  // ── TILT EFFECT ON FEATURE CARDS ──
+  document.querySelectorAll('.feature-card').forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const rect   = card.getBoundingClientRect();
+      const x      = e.clientX - rect.left;
+      const y      = e.clientY - rect.top;
+      const cx     = rect.width  / 2;
+      const cy     = rect.height / 2;
+      const rotateX = ((y - cy) / cy) * -6;
+      const rotateY = ((x - cx) / cx) *  6;
+      card.style.transform = `translateY(-6px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+      card.style.transition = 'transform 0.1s ease';
+    });
+
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = '';
+      card.style.transition = 'all 0.4s ease';
+    });
+  });
+
+  // ── TYPING EFFECT ON HERO TITLE ──
+  const heroTitle = document.querySelector('.hero-title .title-gradient');
+  if (heroTitle) {
+    const text     = heroTitle.textContent;
+    heroTitle.textContent = '';
+    heroTitle.style.opacity = '1';
+    let i = 0;
+    const typeInterval = setInterval(() => {
+      heroTitle.textContent += text[i];
+      i++;
+      if (i >= text.length) clearInterval(typeInterval);
+    }, 60);
+  }
+
+  // ── COUNTER ANIMATION ON STATS ──
+  const statValues = document.querySelectorAll('.stat-value');
+  const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.animation = 'fadeInUp 0.5s ease both';
+        counterObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  statValues.forEach(s => counterObserver.observe(s));
+
+</script>
+</body>
+</html>
